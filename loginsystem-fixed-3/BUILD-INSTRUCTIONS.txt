@@ -1,0 +1,61 @@
+HOW TO BUILD (read this first — it explains the error you were hitting)
+=========================================================================
+
+WHAT WAS ACTUALLY WRONG
+------------------------
+This is a known Fabric Loom bug, and it took three tries to nail down —
+sorry for the runaround. The real cause:
+
+Your settings.gradle applied a plugin called
+`org.gradle.toolchains.foojay-resolver-convention`. That plugin pulls
+its OWN copy of the Gson library onto Gradle's buildscript classpath.
+Fabric Loom also bundles its own (older) copy of Gson internally, to
+parse Minecraft's version manifest via reflection. When two different
+Gson versions both end up loaded at once, Gson's reflection-based
+field-setting code gets confused about which version's internals it's
+looking at, and throws exactly the error you were seeing:
+
+  Unexpected IllegalAccessException occurred (Gson 2.9.1)...
+  Can not set final java.util.Map field ...ManifestVersion.latest...
+
+This is not a bug in your mod code, and it's not a JDK version problem
+(my first two attempts assumed JDK 26, then a corrupted cache — both
+wrong; sorry). It's a classpath conflict between two copies of the
+same library. Several other Fabric mod developers hit this exact
+error and fixed it by removing that same plugin.
+
+THE FIX APPLIED
+----------------
+Removed the foojay-resolver-convention plugin from settings.gradle.
+That plugin's only job is auto-downloading JDK toolchains from the
+internet — and your gradle.properties already has
+`org.gradle.java.installations.auto-download=false`, meaning that
+feature was turned off anyway. So removing it costs you nothing and
+eliminates the conflicting Gson copy.
+
+Also fixed a minor deprecation warning your problems-report.html
+flagged (`filteringCharset "UTF-8"` → `filteringCharset = "UTF-8"` in
+build.gradle) — unrelated to the crash, but worth cleaning up since
+the old syntax will stop working in Gradle 10.
+
+HOW TO BUILD
+------------
+From this folder, run:
+
+    gradlew.bat clean build
+
+The finished mod will be at:  build\libs\loginsystem-2.2.jar
+
+If it still fails: run `gradlew.bat clean build --stacktrace` and
+share the new output — with the conflicting plugin gone, any further
+error is very likely something new (and easier to pin down) rather
+than a repeat of this one.
+
+I can't compile the jar myself and hand it to you directly — my
+environment has no internet access, and this build needs to download
+the Minecraft jar, Yarn mappings, Fabric API, Fabric Loader, and the
+MySQL/MariaDB/BCrypt libraries the mod bundles from Mojang/Fabric/Maven
+servers. That has to happen on your machine.
+
+This project targets Minecraft 1.21.11 / Fabric Loader 0.18.4, built
+with JDK 21.

@@ -1,0 +1,14 @@
+Login System 2.2 -> 2.2.1 (Minecraft 1.21.11 target)
+
+Changes:
+- Targets Minecraft 1.21.11, Java 21, Fabric Loader 0.18.4, Fabric API 0.141.6+1.21.11.
+- Uses Yarn 1.21.11+build.6.
+- Updates GameProfile.getName() to GameProfile.name().
+- Replaces the reflective UseItemCallback bridge with the native 1.21.11 ActionResult API.
+- Unauthenticated players receive FAIL; authenticated players receive PASS so vanilla handles food,
+  buckets, bows, shields, and other normal item use.
+- Keeps the v2.2 item-drop packet/mixin improvements and the rest of the login system unchanged.
+
+Build:
+  ./gradlew clean build
+The resulting JAR is build/libs/loginsystem-2.2.jar

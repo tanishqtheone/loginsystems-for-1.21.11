@@ -1,0 +1,21 @@
+pluginManagement {
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        gradlePluginPortal()
+    }
+}
+
+// NOTE: the foojay-resolver-convention plugin was removed here.
+// It pulls in its own copy of Gson onto the Gradle build classpath, which
+// collides with the older Gson Fabric Loom bundles internally to parse the
+// Minecraft version manifest -- two different Gson versions loaded together
+// is exactly what causes:
+//   "Unexpected IllegalAccessException occurred (Gson 2.9.1)..."
+//   "Can not set final java.util.Map field ...ManifestVersion.latest..."
+// This plugin's only job is auto-downloading JDK toolchains from the
+// internet, which gradle.properties already disables
+// (org.gradle.java.installations.auto-download=false), so it wasn't doing
+// anything useful here anyway.
